@@ -1,0 +1,64 @@
+seed: 42
+
+data:
+  # standard: drug.csv, target.csv, dti.csv
+  # esp: split folders with samples.csv, smiles.csv, sequence.csv
+  format: standard
+  data_dir: ./GraphData/KIBA
+  drug_file: drug.csv
+  target_file: target.csv
+  dti_file: dti.csv
+  processed_dir: null
+  esp_split: random
+
+features:
+  drug_n_bits: 1024
+  target_feature_type: handcrafted  # handcrafted | esm2 | concat
+  target_kmer_bits: 512
+  esm2_model_path: ./esm2_t12_35M_UR50D.pt
+  esm2_repr_layer: 12
+  esm2_batch_size: 8
+  esm2_device: auto
+  esm2_max_len: 1022
+  esm2_normalize: true
+  force_rebuild: false
+
+split:
+  type: random
+  val_ratio: 0.1
+  test_ratio: 0.2
+
+negative_sampling:
+  ratio: 1.0
+  use_existing_if_available: true
+
+graph:
+  use_attribute_support: true
+  drug_topk: 5
+  target_topk: 5
+  support_threshold: 0.2
+
+model:
+  hidden_dim: 128
+  num_hops: 3
+  state_type: gru
+  dropout: 0.15
+  mlp_layers: 2
+  align_temperature: 0.07
+
+loss:
+  lambda_align: 0.1
+
+train:
+  output_dir: ./runs/age_dti
+  device: auto
+  epochs: 500
+  batch_size: 4096
+  eval_batch_size: 4096
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 10
+  monitor: aupr
+  max_grad_norm: 5.0
+  num_workers: 0
+  deterministic: false
